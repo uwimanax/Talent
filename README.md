@@ -383,3 +383,47 @@ npm run preview
 | 401 after changing `SECRET_KEY` | Log in again; old tokens are invalid. |
 | “No readable text found” on CV | Use a text-based PDF or DOCX; image-only scans are not supported. |
 | No course recommendations | Run the seed script, or add courses and restart to rebuild the index. |
+
+---
+
+## 13. Deploy with Streamlit
+
+`streamlit_app.py` is a **self-contained Streamlit front end**. It runs the existing FastAPI
+backend inside the same process (via FastAPI's `TestClient`), so there is no separate API server
+and no React/Vite build to host. The app seeds demo users, jobs and a 50-course catalog on first
+launch, and falls back to deterministic hashing embeddings + a JSON vector index (no torch,
+`sentence-transformers` or ChromaDB required).
+
+### Run locally
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
+Open http://localhost:8501. Log in with a demo account (password `Password123!`), for example
+`alex@talentmatch.ai` (job seeker) or `employer+northstar@talentmatch.ai` (employer).
+
+Optional configuration goes in `.streamlit/secrets.toml` (copy `.streamlit/secrets.toml.example`):
+
+```toml
+SECRET_KEY = "a-long-random-string"
+# DATABASE_URL = "sqlite:///./talentmatch.db"
+ANTHROPIC_API_KEY = ""   # empty = offline fallbacks
+```
+
+### Deploy on Streamlit Community Cloud
+
+1. Push the repository to GitHub (this repo).
+2. Go to https://share.streamlit.io and create a new app.
+3. Select the repository and set **Main file path** to `streamlit_app.py`.
+4. (Optional) Paste the secrets above into **Advanced settings → Secrets**.
+5. Deploy. The root `requirements.txt` installs only the light-weight runtime.
+
+> Streamlit Community Cloud has an ephemeral filesystem: the SQLite database and uploaded CVs are
+> recreated/reseeded when the app restarts. For durable production data, set `DATABASE_URL` to a
+> managed PostgreSQL instance and use object storage for uploads.
+
+

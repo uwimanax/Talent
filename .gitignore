@@ -17,6 +17,12 @@ venv/
 backend/chroma_data/
 backend/uploads/*
 !backend/uploads/.gitkeep
+chroma_data/
+uploads/*
+!uploads/.gitkeep
+
+# Streamlit
+.streamlit/secrets.toml
 
 # Node / frontend
 node_modules/
