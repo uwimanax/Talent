@@ -388,14 +388,16 @@ npm run preview
 
 ## 13. Deploy the frontend on Netlify
 
-The React/Vite frontend is configured for Netlify in the repository-root `netlify.toml`. It sets
-`frontend/` as the build directory, runs `npm run build`, publishes `dist/`, and routes SPA paths
-back to `index.html`. The frontend API URL is set to the deployed Render service:
-`https://talent-h3l5.onrender.com`.
+The React/Vite frontend is configured for Netlify in the repository-root `netlify.toml`. It runs
+the frontend's npm install/build from the repository root, publishes `frontend/dist/`, and routes
+SPA paths back to `index.html`. Keeping the base directory at the repository root avoids Netlify
+detecting the duplicate Python `frontend/requirements.txt`. The frontend API URL is set to the
+deployed Render service: `https://talent-h3l5.onrender.com`.
 
 1. Push this repository to GitHub.
 2. In Netlify, choose **Add new site → Import an existing project** and select the repository.
-3. Keep the build settings from `netlify.toml`, then deploy.
+3. Keep the base directory blank (repository root) and use the build settings from `netlify.toml`,
+   then deploy.
 4. In the Render backend service's environment settings, set `CORS_ORIGINS` to your Netlify
    production URL (for example, `https://your-site-name.netlify.app`). Include any custom domain
    as another comma-separated origin, then restart/redeploy the backend.
