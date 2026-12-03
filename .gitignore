@@ -21,7 +21,7 @@ chroma_data/
 uploads/*
 !uploads/.gitkeep
 
-# Streamlit
+# Local Streamlit secrets (if present)
 .streamlit/secrets.toml
 
 # Node / frontend

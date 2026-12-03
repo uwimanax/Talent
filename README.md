@@ -386,44 +386,22 @@ npm run preview
 
 ---
 
-## 13. Deploy with Streamlit
+## 13. Deploy the frontend on Netlify
 
-`streamlit_app.py` is a **self-contained Streamlit front end**. It runs the existing FastAPI
-backend inside the same process (via FastAPI's `TestClient`), so there is no separate API server
-and no React/Vite build to host. The app seeds demo users, jobs and a 50-course catalog on first
-launch, and falls back to deterministic hashing embeddings + a JSON vector index (no torch,
-`sentence-transformers` or ChromaDB required).
+The React/Vite frontend is configured for Netlify in the repository-root `netlify.toml`. It sets
+`frontend/` as the build directory, runs `npm run build`, publishes `dist/`, and routes SPA paths
+back to `index.html`. The frontend API URL is set to the deployed Render service:
+`https://talent-h3l5.onrender.com`.
 
-### Run locally
+1. Push this repository to GitHub.
+2. In Netlify, choose **Add new site → Import an existing project** and select the repository.
+3. Keep the build settings from `netlify.toml`, then deploy.
+4. In the Render backend service's environment settings, set `CORS_ORIGINS` to your Netlify
+   production URL (for example, `https://your-site-name.netlify.app`). Include any custom domain
+   as another comma-separated origin, then restart/redeploy the backend.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-streamlit run streamlit_app.py
-```
-
-Open http://localhost:8501. Log in with a demo account (password `Password123!`), for example
-`alex@talentmatch.ai` (job seeker) or `employer+northstar@talentmatch.ai` (employer).
-
-Optional configuration goes in `.streamlit/secrets.toml` (copy `.streamlit/secrets.toml.example`):
-
-```toml
-SECRET_KEY = "a-long-random-string"
-# DATABASE_URL = "sqlite:///./talentmatch.db"
-ANTHROPIC_API_KEY = ""   # empty = offline fallbacks
-```
-
-### Deploy on Streamlit Community Cloud
-
-1. Push the repository to GitHub (this repo).
-2. Go to https://share.streamlit.io and create a new app.
-3. Select the repository and set **Main file path** to `streamlit_app.py`.
-4. (Optional) Paste the secrets above into **Advanced settings → Secrets**.
-5. Deploy. The root `requirements.txt` installs only the light-weight runtime.
-
-> Streamlit Community Cloud has an ephemeral filesystem: the SQLite database and uploaded CVs are
-> recreated/reseeded when the app restarts. For durable production data, set `DATABASE_URL` to a
-> managed PostgreSQL instance and use object storage for uploads.
+If the Render API URL changes, update `VITE_API_URL` in `netlify.toml` and trigger a new Netlify
+deployment. Keep the backend's `DATABASE_URL` pointed at persistent PostgreSQL for durable user
+and application data.
 
 
